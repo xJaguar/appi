@@ -1,0 +1,37 @@
+const API_URL = "https://script.google.com/macros/s/AKfycbwfQym7vjrvlYsUdtxc-PTOOEWsboPKTF3SyDuVsGYE1O8dCA9jDG1YZ3RGtypUB7C3/exec";
+
+let mode = "login";
+
+function toggleForm() {
+  mode = mode === "login" ? "signup" : "login";
+  document.getElementById("title").innerText = mode === "login" ? "Login" : "Sign Up";
+  document.querySelector("button").innerText = mode === "login" ? "Login" : "Sign Up";
+  document.getElementById("toggle").innerHTML =
+    mode === "login"
+      ? `Don't have an account? <span onclick="toggleForm()">Sign up</span>`
+      : `Already have an account? <span onclick="toggleForm()">Login</span>`;
+}
+
+function submitForm() {
+  const email = document.getElementById("email").value;
+  const password = document.getElementById("password").value;
+  const message = document.getElementById("message");
+
+  fetch(API_URL, {
+    method: "POST",
+    body: JSON.stringify({
+      action: mode,
+      email,
+      password
+    })
+  })
+    .then(res => res.json())
+    .then(data => {
+      message.style.color = data.success ? "green" : "red";
+      message.innerText = data.message;
+    })
+    .catch(() => {
+      message.style.color = "red";
+      message.innerText = "Something went wrong";
+    });
+}
